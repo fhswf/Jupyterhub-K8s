@@ -1,4 +1,4 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-cf6dbfa
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-b613e07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 ENV BUILD_IMAGE_NAME deepml
@@ -11,9 +11,11 @@ USER root
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     # for torch vision and huggingface nlp and opencv
-    libsndfile1 ffmpeg libsm6 libxext6 libgl1\
+    libsndfile1 ffmpeg libsm6 libxext6 libgl1 pkg-config libcusparselt0 libcusparselt-dev \
     # deps for nvidia nemo_toolkit 
     libsndfile1 sox libfreetype6 swig libavdevice-dev \
+    # sim for x-server
+    xvfb libgl1-mesa-dri \
     && apt-get clean \
     && rm -rf /tmp/* /var/lib/apt/lists/*
 
@@ -55,23 +57,26 @@ USER $NB_UID
 # prevent TF from allocating all VRAM
 ENV TF_FORCE_GPU_ALLOW_GROWTH true
 
-#RUN pip install flair && rm -rf /tmp/* $HOME/.cache
-
-# Install Huggingface tensorflow and other libraries
-RUN pip install \
-    nvidia-cudnn-cu12==9.2.1.18 tensorflow==2.17.* mysql-connector-python keras-tuner pymysql \
-    librosa gradio wandb Cython==0.29.36 \ 
-    transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
-    nltk gensim flair jiwer audiofile opencv-python tiktoken \
-    && rm -rf /tmp/* $HOME/.cache
-
 # Install PyTorch
+RUN pip install --upgrade \
+    torch==2.4.0+cu124 torchvision==0.19.0+cu124 torchaudio==2.4.0+cu124 --index-url https://download.pytorch.org/whl/cu124
+
+# Torch Lightning
+RUN python -m pip install lightning==2.4.0
+
+# Install Huggingface and other libraries
 RUN pip install \
-    torch==2.5.0 torchvision==0.20.0 torchaudio==2.5.0 --index-url https://download.pytorch.org/whl/cu124 \
-    #torch==2.4.0+cu124 torchvision==0.19.0+cu124 torchaudio==2.4.0+cu124 --index-url https://download.pytorch.org/whl/cu124 \
-    #torch==2.0.0+cu117 torchvision==0.15.1+cu117 torchaudio==2.0.1 --index-url https://download.pytorch.org/whl/cu117 \
-    && rm -rf /tmp/* $HOME/.cache
-    
+    transformers datasets tokenizers evaluate adapter-transformers diffusers accelerate \
+    tiktoken nltk gensim flair jiwer audiofile opencv-python tiktoken wandb \
+    pymysql librosa gradio wandb Cython==0.29.36 audioread==3.0.1 \
+    && rm -rf /tmp/* $HOME/.cache#
+
+## Reinstall tf the fix deps
+#RUN pip install \
+#    #nvidia-cudnn-cu12==9.2.1.18 \
+#    tensorflow[and-cuda]==2.18.* mysql-connector-python keras-tuner \
+#    && rm -rf /tmp/* $HOME/.cache
+
 # spacy needs Cython==0.29.36 for now to compile
 # see https://github.com/explosion/spaCy/discussions/12941
 RUN pip install \
@@ -79,8 +84,9 @@ RUN pip install \
     "preshed>=3.0.2,<3.1.0" \
     "murmurhash>=0.28.0,<1.1.0" \
     "thinc>=8.2.2,<8.3.0" \
+    "cupy-cuda12x" \
     && rm -rf /tmp/* $HOME/.cache
-    
+
 RUN pip install \
     spacy==3.7.6 \
     --no-build-isolation \
