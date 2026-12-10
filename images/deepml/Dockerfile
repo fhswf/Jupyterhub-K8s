@@ -1,6 +1,7 @@
 ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-cf6dbfa
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME deepml
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -18,7 +19,7 @@ RUN apt-get update && \
     && rm -rf /tmp/* /var/lib/apt/lists/*
 
 # python wheels that get autocompiled when installed
-RUN pip install multidict \
+RUN uv pip install --python /opt/conda/bin/python multidict \
     && rm -rf /tmp/* $HOME/.cache \
     && fix-permissions "${CONDA_DIR}" \
     && fix-permissions "/home/${NB_USER}"
@@ -55,10 +56,10 @@ USER $NB_UID
 # prevent TF from allocating all VRAM
 ENV TF_FORCE_GPU_ALLOW_GROWTH true
 
-#RUN pip install flair && rm -rf /tmp/* $HOME/.cache
+#RUN uv pip install --python /opt/conda/bin/python flair && rm -rf /tmp/* $HOME/.cache
 
 # Install Huggingface tensorflow and other libraries
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     nvidia-cudnn-cu12==9.2.1.18 tensorflow==2.17.* mysql-connector-python keras-tuner pymysql \
     librosa gradio wandb Cython==0.29.36 \ 
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
@@ -66,7 +67,7 @@ RUN pip install \
     && rm -rf /tmp/* $HOME/.cache
 
 # Install PyTorch
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     torch==2.5.0 torchvision==0.20.0 torchaudio==2.5.0 --index-url https://download.pytorch.org/whl/cu124 \
     #torch==2.4.0+cu124 torchvision==0.19.0+cu124 torchaudio==2.4.0+cu124 --index-url https://download.pytorch.org/whl/cu124 \
     #torch==2.0.0+cu117 torchvision==0.15.1+cu117 torchaudio==2.0.1 --index-url https://download.pytorch.org/whl/cu117 \
@@ -74,14 +75,14 @@ RUN pip install \
     
 # spacy needs Cython==0.29.36 for now to compile
 # see https://github.com/explosion/spaCy/discussions/12941
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     "cymem>=2.0.2,<2.1.0" \
     "preshed>=3.0.2,<3.1.0" \
     "murmurhash>=0.28.0,<1.1.0" \
     "thinc>=8.2.2,<8.3.0" \
     && rm -rf /tmp/* $HOME/.cache
     
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     spacy==3.7.6 \
     --no-build-isolation \
     && rm -rf /tmp/* $HOME/.cache

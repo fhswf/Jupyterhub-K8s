@@ -18,7 +18,7 @@ if [[ $(type -P "$kicluster_configure_cmd") ]] ; then
           kicluster_configure_uuids+=("${kicluster_configure_uuid[@]}")
         done;
         kicluster_configure_uuids+=("${kicluster_configure_gpus[@]}")
-        # pip install nvidia-ml-py
+        # uv pip install --python /opt/conda/bin/python nvidia-ml-py
         kicluster_configure_target_device=`python -c "  
 import sys
 ids = sys.argv[1:]

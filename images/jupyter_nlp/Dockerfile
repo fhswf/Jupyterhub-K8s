@@ -1,5 +1,6 @@
 
 FROM ghcr.io/fhswf/jupyterhub-docker-stacks/scipy-notebook:latest
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 
 LABEL maintainer="FH SWF"
 
@@ -24,15 +25,16 @@ RUN apt-get update && \
 
 USER $NB_UID
 
-RUN pip install -U jupyterhub \
-    pip install nbgitpuller ipywidgets \
-    pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu117 \
-    pip install transformers datasets metrics tokenizers \
-    pip install spacy \
-    pip install nltk \
-    pip install gensim \
-    pip install rasa \
-    pip install scikit-learn 
+RUN uv pip install --python /opt/conda/bin/python --upgrade jupyterhub && \
+    uv pip install --python /opt/conda/bin/python nbgitpuller ipywidgets && \
+    uv pip install --python /opt/conda/bin/python torch torchvision torchaudio \
+        --extra-index-url https://download.pytorch.org/whl/cu117 && \
+    uv pip install --python /opt/conda/bin/python transformers datasets metrics tokenizers && \
+    uv pip install --python /opt/conda/bin/python spacy && \
+    uv pip install --python /opt/conda/bin/python nltk && \
+    uv pip install --python /opt/conda/bin/python gensim && \
+    uv pip install --python /opt/conda/bin/python rasa && \
+    uv pip install --python /opt/conda/bin/python scikit-learn
 
 USER root
 

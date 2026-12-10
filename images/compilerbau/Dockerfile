@@ -1,6 +1,7 @@
 ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-f7a5a4b
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME compilerbau
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -26,7 +27,7 @@ RUN apt-get update && \
 
 USER $NB_UID
 
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     # python packages here:
     llvmlite \
     && rm -rf $HOME/.cache

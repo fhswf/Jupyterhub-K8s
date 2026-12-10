@@ -1,6 +1,7 @@
 ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-4dd0f7a
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME fulp
 # Extra arguments to `stack build`. Used to build --fast, see Makefile.
 ARG STACK_ARGS=
@@ -260,7 +261,7 @@ RUN set -eux \
     && swipl -g "pack_install(log4p,[interactive(false)]) " -t halt \
     && swipl -g "pack_install(prolog_lsp,[interactive(false)]) "  -t halt 
 
-RUN pip install prolog_kernel jupyterlab_prolog_codemirror_extension \
+RUN uv pip install --python /opt/conda/bin/python prolog_kernel jupyterlab_prolog_codemirror_extension \
     && python -m prolog_kernel.install --prefix /usr/local \
     && fix-permissions /usr/local/share/jupyter/kernels
 

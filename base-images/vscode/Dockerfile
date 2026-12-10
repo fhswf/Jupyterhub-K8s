@@ -2,6 +2,7 @@ ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
 
 FROM jupyter/${JUPYTER_VARIANT}-notebook:lab-3.6.3 as nocuda
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 
 ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
@@ -62,7 +63,7 @@ ENV NVIDIA_DRIVER_CAPABILITIES compute,utility
 USER $NB_UID
 
 # extra nvidia tools (nvidia-ml-py is wrapper for nvml c-library)
-RUN pip install nvidia-ml-py \
+RUN uv pip install --python /opt/conda/bin/python nvidia-ml-py \
     && rm -rf /tmp/* $HOME/.cache
 
 LABEL ki.fh-swf.de.jupyterhub.runtime="NVIDIA-GPU"
@@ -334,7 +335,7 @@ RUN code-server --extensions-dir ${CODE_BUILTIN_EXTENSIONS_DIR} --install-extens
     && fix-permissions $CODE_BUILTIN_EXTENSIONS_DIR \
     && cd /tmp 
 
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     jupyterlab-lsp==4.3.0 \
     jupyter-server-proxy==4.0.0  \
     git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_vscodeserver_proxy  \
@@ -344,7 +345,7 @@ RUN pip install \
 
 # only install scilab-kernel for scipy notebooks
 RUN if [ "$JUPYTER_VARIANT" = "scipy" ]; \
-    then pip install scilab-kernel && rm -rf /tmp/* $HOME/.cache; \
+    then uv pip install --python /opt/conda/bin/python scilab-kernel && rm -rf /tmp/* $HOME/.cache; \
     fi 
 
 # conda tectlive latex lsp
@@ -377,7 +378,7 @@ RUN apt-get update \
 # user 
 USER $NB_UID
 
-RUN pip install bash_kernel \
+RUN uv pip install --python /opt/conda/bin/python bash_kernel \
     && python -m bash_kernel.install --prefix /opt/conda \
     && rm -rf /tmp/* $HOME/.cache
 

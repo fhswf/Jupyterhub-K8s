@@ -1,6 +1,7 @@
 ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-2c18bf4
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME eml
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -10,7 +11,7 @@ USER root
 USER $NB_UID
 
 # Install PYthon Libs
-RUN pip install \
+RUN uv pip install --python /opt/conda/bin/python \
     matplotlib beautifulsoup4 wikipedia-api nose numpy pandas pydot requests seaborn \
     scikit-learn tensorflow wget datetime urllib3 \
     && rm -rf /tmp/* $HOME/.cache

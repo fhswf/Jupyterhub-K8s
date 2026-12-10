@@ -1,6 +1,7 @@
 ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-2c18bf4
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME pki
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -10,7 +11,7 @@ USER root
 USER $NB_UID
 
 # Install PYthon Libs
-RUN python -m pip install --no-cache-dir \
+RUN uv pip install --python /opt/conda/bin/python --no-cache \
     ipyturtle3==0.1.4 \
     jupyturtle \
     wikipedia-api==0.8.1 \

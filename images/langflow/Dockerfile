@@ -2,6 +2,7 @@ ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-b613e07
 #ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-b613e07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME langflow
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -14,7 +15,7 @@ USER $NB_UID
 RUN python --version
 
 # Add Langflow proxy
-RUN pip install git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy
+RUN uv pip install --python /opt/conda/bin/python git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy
 
 ENV LANGFLOW_AUTO_LOGIN="true"
 ENV AUTHENTICATION_DISABLED="true"
