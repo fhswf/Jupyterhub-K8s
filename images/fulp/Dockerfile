@@ -58,8 +58,8 @@ ENV STACK_ROOT=/opt/stack
 RUN mkdir -p $STACK_ROOT
 RUN fix-permissions $STACK_ROOT
 
-# latest stack version as of 2023/05/24
-ARG STACK_VERSION="2.11.1"
+# Pin Stack to a current release with updated Hackage security metadata.
+ARG STACK_VERSION="3.11.1"
 ARG STACK_BINDIST="stack-${STACK_VERSION}-linux-x86_64"
 RUN    cd /tmp \
     && curl -sSL --output ${STACK_BINDIST}.tar.gz https://github.com/commercialhaskell/stack/releases/download/v${STACK_VERSION}/${STACK_BINDIST}.tar.gz \

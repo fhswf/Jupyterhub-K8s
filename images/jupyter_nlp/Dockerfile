@@ -25,11 +25,12 @@ RUN apt-get update && \
 
 USER $NB_UID
 
+# Keep these versions compatible with the Ubuntu 18.04 base image (glibc 2.27).
 RUN uv pip install --python /opt/conda/bin/python --upgrade jupyterhub && \
     uv pip install --python /opt/conda/bin/python nbgitpuller ipywidgets && \
     uv pip install --python /opt/conda/bin/python torch torchvision torchaudio \
         --extra-index-url https://download.pytorch.org/whl/cu117 && \
-    uv pip install --python /opt/conda/bin/python transformers datasets metrics tokenizers && \
+    uv pip install --python /opt/conda/bin/python transformers 'datasets<4.1' 'pyarrow<21' metrics tokenizers && \
     uv pip install --python /opt/conda/bin/python spacy && \
     uv pip install --python /opt/conda/bin/python nltk && \
     uv pip install --python /opt/conda/bin/python gensim && \
