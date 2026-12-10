@@ -14,9 +14,18 @@ RUN apt-get update && \
     # for torch vision and huggingface nlp and opencv
     libsndfile1 ffmpeg libsm6 libxext6 libgl1\
     # deps for nvidia nemo_toolkit 
-    libsndfile1 sox libfreetype6 swig libavdevice-dev pkg-config cargo rustc \
+    libsndfile1 sox libfreetype6 swig libavdevice-dev pkg-config curl \
     && apt-get clean \
     && rm -rf /tmp/* /var/lib/apt/lists/*
+
+# Build legacy Python packages with a Rust toolchain new enough for edition 2024.
+ENV RUSTUP_HOME=/opt/rustup \
+    CARGO_HOME=/opt/cargo
+ENV PATH=${CARGO_HOME}/bin:${PATH}
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --no-modify-path --profile minimal --default-toolchain 1.85.0 && \
+    chmod -R a+rX "${RUSTUP_HOME}" "${CARGO_HOME}" && \
+    chown -R "${NB_UID}:users" "${CARGO_HOME}"
 
 # python wheels that get autocompiled when installed
 RUN uv pip install --python /opt/conda/bin/python multidict \
