@@ -14,7 +14,7 @@ RUN apt-get update && \
     # for torch vision and huggingface nlp and opencv
     libsndfile1 ffmpeg libsm6 libxext6 libgl1\
     # deps for nvidia nemo_toolkit 
-    libsndfile1 sox libfreetype6 swig libavdevice-dev pkg-config \
+    libsndfile1 sox libfreetype6 swig libavdevice-dev pkg-config cargo rustc \
     && apt-get clean \
     && rm -rf /tmp/* /var/lib/apt/lists/*
 

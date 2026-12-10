@@ -34,7 +34,7 @@ RUN uv pip install --python /opt/conda/bin/python --upgrade jupyterhub && \
     uv pip install --python /opt/conda/bin/python spacy && \
     uv pip install --python /opt/conda/bin/python nltk && \
     uv pip install --python /opt/conda/bin/python gensim && \
-    uv pip install --python /opt/conda/bin/python rasa && \
+    uv pip install --python /opt/conda/bin/python rasa 'confluent-kafka<2.5' && \
     uv pip install --python /opt/conda/bin/python scikit-learn
 
 USER root
