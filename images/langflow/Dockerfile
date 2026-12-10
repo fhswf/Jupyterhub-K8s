@@ -1,4 +1,5 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-9d184e9
+# The Langflow proxy requires Python >=3.11; this base provides Python 3.12.
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-b613e07
 #ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-b613e07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
