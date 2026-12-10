@@ -125,7 +125,7 @@ RUN    cd /opt \
     && fix-permissions /opt/hvega \
     && stack setup \
     && fix-permissions $STACK_ROOT \
-    && rm /opt/stack/programs/x86_64-linux/ghc*.tar.xz
+    && rm -f /opt/stack/programs/x86_64-linux/ghc*.tar.xz
 
 # Build IHaskell
 #
