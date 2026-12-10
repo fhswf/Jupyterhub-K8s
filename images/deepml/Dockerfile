@@ -21,7 +21,8 @@ RUN apt-get update && \
 # Build legacy Python packages with a Rust toolchain new enough for edition 2024.
 ENV RUSTUP_HOME=/opt/rustup \
     CARGO_HOME=/opt/cargo
-ENV PATH=${CARGO_HOME}/bin:${PATH}
+ENV PATH=${CARGO_HOME}/bin:${PATH} \
+    RUSTUP_TOOLCHAIN=1.85.0
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
     sh -s -- -y --no-modify-path --profile minimal --default-toolchain 1.85.0 && \
     chmod -R a+rX "${RUSTUP_HOME}" "${CARGO_HOME}" && \
