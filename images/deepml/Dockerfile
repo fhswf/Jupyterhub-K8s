@@ -69,7 +69,8 @@ ENV TF_FORCE_GPU_ALLOW_GROWTH true
 #RUN uv pip install --python /opt/conda/bin/python flair && rm -rf /tmp/* $HOME/.cache
 
 # Install Huggingface tensorflow and other libraries
-RUN uv pip install --python /opt/conda/bin/python \
+# tokenizers 0.10.3 uses a legacy reference cast rejected by current Rust.
+RUN RUSTFLAGS="-A invalid_reference_casting" uv pip install --python /opt/conda/bin/python \
     nvidia-cudnn-cu12==9.2.1.18 tensorflow==2.17.* mysql-connector-python keras-tuner pymysql \
     librosa gradio wandb Cython==0.29.36 \ 
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
