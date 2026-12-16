@@ -16,7 +16,14 @@ USER $NB_UID
 RUN python --version
 
 # Add Langflow proxy
-RUN uv pip install --python /opt/conda/bin/python git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy
+# The proxy requirements pin cffi 1.17.1, but argon2-cffi-bindings 25.1.0
+# requires cffi >=2.0.0b1. Override the stale pin with the Python 3.14-compatible
+# stable release so the dependency set can resolve.
+RUN printf 'cffi==2.0.0\n' > /tmp/uv-overrides.txt && \
+    uv pip install --python /opt/conda/bin/python \
+      --override /tmp/uv-overrides.txt \
+      git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy && \
+    rm /tmp/uv-overrides.txt
 
 ENV LANGFLOW_AUTO_LOGIN="true"
 ENV AUTHENTICATION_DISABLED="true"
