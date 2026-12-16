@@ -15,7 +15,7 @@ USER $NB_UID
 # Debug
 RUN python --version
 
-# Install the proxy with its Python 3.14-resolved dependency lock.
+# The lock pins cassandra-driver 3.30.1; 3.29.3's legacy setup fails on Python 3.14.
 RUN uv pip install --python /opt/conda/bin/python \
     git+https://github.com/fhswf/Jupyterhub-K8s.git@55-images-pip-to-uv#subdirectory=packages/jupyter_langflow_proxy
 
