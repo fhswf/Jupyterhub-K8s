@@ -1,4 +1,4 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-19919cc
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda-3.14:sha-1b20b49
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
@@ -230,9 +230,10 @@ RUN mkdir -p /tmp/hls && cd /tmp/hls \
 #    && rm -rf /var/lib/apt/lists/* 
 
 ENV LANG C.UTF-8
-# GCC 14+ promotes SWI-Prolog 9.1.22's legacy signal-handler type warning to an error.
+# SWI-Prolog 9.1.22 has incompatible signal-handler declarations with GCC 14+.
+# Use the current stable release, which defines these handlers consistently.
 RUN set -eux \
-    && SWIPL_VER=9.1.22 \
+    && SWIPL_VER=11.0.3 \
     #&& SWIPL_CHECKSUM=16c0d014510f5e0c3b427d2842cac89fea0d4c136caabbeb698d578ee8126870 \
     && BUILD_DEPS='make cmake ninja-build gcc g++ wget git autoconf libarchive-dev libgmp-dev libossp-uuid-dev libxext-dev libice-dev libjpeg-dev libxinerama-dev libxft-dev libxpm-dev libxt-dev libpcre2-dev ncurses-dev  libreadline-dev libedit-dev libssl-dev zlib1g-dev libdb-dev unixodbc-dev libgoogle-perftools-dev libyaml-dev' \
     && apt-get update \
@@ -241,14 +242,13 @@ RUN set -eux \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir /tmp/src \
     && cd /tmp/src \
-    && wget -q https://www.swi-prolog.org/download/devel/src/swipl-$SWIPL_VER.tar.gz \
+    && wget -q https://www.swi-prolog.org/download/stable/src/swipl-$SWIPL_VER.tar.gz \
     #&& echo "$SWIPL_CHECKSUM  swipl-$SWIPL_VER.tar.gz" >> swipl-$SWIPL_VER.tar.gz-CHECKSUM \
     #&& sha256sum -c swipl-$SWIPL_VER.tar.gz-CHECKSUM \
     && tar -xzf swipl-$SWIPL_VER.tar.gz \
     && mkdir swipl-$SWIPL_VER/build \
     && cd swipl-$SWIPL_VER/build \
     && cmake -DCMAKE_BUILD_TYPE=PGO \
-          -DCMAKE_C_FLAGS=-Wno-error=incompatible-pointer-types \
           -DSWIPL_PACKAGES_X=OFF \
 	  -DSWIPL_PACKAGES_JAVA=OFF \
 	  -DCMAKE_INSTALL_PREFIX=/usr \

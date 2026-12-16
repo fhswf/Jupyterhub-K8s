@@ -1,8 +1,9 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-19919cc
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel-3.14:sha-1b20b49
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ENV BUILD_IMAGE_NAME deepml
+ENV UV_CACHE_DIR=/tmp/uv-cache
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 

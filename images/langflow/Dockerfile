@@ -1,6 +1,6 @@
-# Langflow supports Python 3.14; use the current Python 3.14 base image.
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-19919cc
-#ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-19919cc
+# Langflow 1.14.1 supports Python 3.14.
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda-3.14:sha-1b20b49
+#ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda-3.14:sha-1b20b49
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
@@ -15,15 +15,9 @@ USER $NB_UID
 # Debug
 RUN python --version
 
-# Add Langflow proxy
-# The proxy requirements contain stale pins for cffi, faiss-cpu, fastavro,
-# numpy, onnxruntime, and pypika.
-# Override them with versions compatible with Python 3.14 and the locked dependents.
-RUN printf 'cffi==2.0.0\nfaiss-cpu==1.16.1\nfastavro==1.14.0\nnumpy==2.5.5\nonnxruntime==1.32.0\npypika==0.51.1\n' > /tmp/uv-overrides.txt && \
-    uv pip install --python /opt/conda/bin/python \
-      --override /tmp/uv-overrides.txt \
-      git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy && \
-    rm /tmp/uv-overrides.txt
+# Install the proxy with its Python 3.14-resolved dependency lock.
+RUN uv pip install --python /opt/conda/bin/python \
+    git+https://github.com/fhswf/Jupyterhub-K8s.git@55-images-pip-to-uv#subdirectory=packages/jupyter_langflow_proxy
 
 ENV LANGFLOW_AUTO_LOGIN="true"
 ENV AUTHENTICATION_DISABLED="true"
