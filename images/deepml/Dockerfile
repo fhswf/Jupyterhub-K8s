@@ -31,7 +31,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
 
 # python wheels that get autocompiled when installed
 RUN uv pip install --python /opt/conda/bin/python multidict \
-    && rm -rf /tmp/* $HOME/.cache \
+    && rm -rf /tmp/* \
     && fix-permissions "${CONDA_DIR}" \
     && fix-permissions "/home/${NB_USER}"
 
@@ -73,7 +73,7 @@ USER $NB_UID
 # prevent TF from allocating all VRAM
 ENV TF_FORCE_GPU_ALLOW_GROWTH true
 
-#RUN uv pip install --python /opt/conda/bin/python flair && rm -rf /tmp/* $HOME/.cache
+#RUN uv pip install --python /opt/conda/bin/python flair && rm -rf /tmp/*
 
 # Install Python 3.14-compatible TensorFlow and the CUDA 12 runtime libraries
 # required by TensorFlow 2.22. The NVIDIA driver supports CUDA 12 applications
@@ -89,16 +89,16 @@ RUN printf 'sentencepiece==0.2.3\n' > /tmp/uv-overrides.txt && \
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
     nltk flair jiwer audiofile opencv-python tiktoken \
     && rm /tmp/uv-overrides.txt \
-    && rm -rf /tmp/* $HOME/.cache
+    && rm -rf /tmp/*
 
 # Install PyTorch
 RUN uv pip install --python /opt/conda/bin/python \
     torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu130 \
-    && rm -rf /tmp/* $HOME/.cache
+    && rm -rf /tmp/*
 
 RUN uv pip install --python /opt/conda/bin/python \
     spacy==3.8.21 \
-    && rm -rf /tmp/* $HOME/.cache
+    && rm -rf /tmp/*
 
 # optional stuff not included currently
 # nemo_toolkit[all] 
