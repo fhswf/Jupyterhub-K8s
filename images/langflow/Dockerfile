@@ -15,7 +15,7 @@ USER $NB_UID
 # Debug
 RUN python --version
 
-# The lock pins cassandra-driver 3.30.1; 3.29.3's legacy setup fails on Python 3.14.
+# The Python 3.14 lock pins cassandra-driver 3.30.1 and jq 1.13.0 wheels.
 RUN uv pip install --python /opt/conda/bin/python \
     git+https://github.com/fhswf/Jupyterhub-K8s.git@55-images-pip-to-uv#subdirectory=packages/jupyter_langflow_proxy
 

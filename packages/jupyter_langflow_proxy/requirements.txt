@@ -612,8 +612,10 @@ joserfc==1.8.0
     #   authlib
     #   fastmcp-slim
     #   langflow-base
-jq==1.8.0
-    # via langflow-base
+jq==1.13.0
+    # via
+    #   -r packages/jupyter_langflow_proxy/requirements.in
+    #   langflow-base
 json-repair==0.30.3
     # via
     #   langchain-ibm
