@@ -71,12 +71,17 @@ ENV TF_FORCE_GPU_ALLOW_GROWTH true
 # Install Python 3.14-compatible TensorFlow and the CUDA 12 runtime libraries
 # required by TensorFlow 2.22. The NVIDIA driver supports CUDA 12 applications
 # while the image's system CUDA and PyTorch use CUDA 13.
+# Flair 0.11.3 pins sentencepiece 0.1.95, which cannot build with current CMake
+# and has no Python 3.14 wheel. Use the compatible 0.2.3 wheel instead.
 # tokenizers 0.10.3 uses a legacy reference cast rejected by current Rust.
-RUN RUSTFLAGS="-A invalid_reference_casting" uv pip install --python /opt/conda/bin/python \
+RUN printf 'sentencepiece==0.2.3\n' > /tmp/uv-overrides.txt && \
+    RUSTFLAGS="-A invalid_reference_casting" uv pip install --python /opt/conda/bin/python \
+    --override /tmp/uv-overrides.txt \
     'tensorflow[and-cuda]==2.22.0' mysql-connector-python keras-tuner pymysql \
     librosa gradio wandb Cython==3.3.2 \
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
     nltk gensim flair jiwer audiofile opencv-python tiktoken \
+    && rm /tmp/uv-overrides.txt \
     && rm -rf /tmp/* $HOME/.cache
 
 # Install PyTorch
