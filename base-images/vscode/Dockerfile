@@ -12,7 +12,7 @@ ARG CUDA_VARIANT
 ARG PYTHON_VERSION
 RUN case "$PYTHON_VERSION" in \
     3.14) ;; \
-    3.15) conda install --yes --prefix "$CONDA_DIR" --channel conda-forge "python=$PYTHON_VERSION" \
+    3.15) conda install --yes --no-pin --prefix "$CONDA_DIR" --channel conda-forge "python=$PYTHON_VERSION" \
           && conda clean --all --yes ;; \
     *) echo "Unsupported PYTHON_VERSION: $PYTHON_VERSION" >&2; exit 1 ;; \
     esac
