@@ -241,7 +241,7 @@ RUN apt-get update && \
     fonts-dejavu \
     htop \
     build-essential gcc g++ gnupg2 make less cmake \
-    wget curl jq moreutils \
+    wget curl jq moreutils nodejs npm \
     openssh-client \
     iputils-ping \
     && apt-get clean && \
@@ -339,7 +339,10 @@ RUN uv pip install --python /opt/conda/bin/python bash_kernel \
     && rm -rf /tmp/* $HOME/.cache
 
 ## npm language servers:
-RUN npm install -g --save-dev \
+ENV npm_config_prefix=/opt/conda \
+    npm_config_cache=/opt/conda/npm-cache
+
+RUN npm install -g --prefix /opt/conda --save-dev \
     bash-language-server \
     pyright \
     sql-language-server \
@@ -350,8 +353,6 @@ RUN npm install -g --save-dev \
     yaml-language-server \
     vscode-json-languageserver-bin \
     && rm -rf /tmp/* $HOME/.cache
-
-RUN npm config set cache /opt/conda/npm-cache --global
 
 LABEL ki.fh-swf.de.jupyterhub.namelabel="vscode-${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}"
 LABEL ki.fh-swf.de.jupyterhub.description="Based on the original jupyterlab ${BUILD_JUPYTER_VARIANT}-notebook VS Code and ${BUILD_CUDA_VARIANT}."
