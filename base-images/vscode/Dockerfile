@@ -13,21 +13,6 @@ ARG PYTHON_VERSION
 USER root
 RUN case "$PYTHON_VERSION" in \
     3.14) ln -sf "$CONDA_DIR/bin/python" /usr/local/bin/python-jupyter ;; \
-    3.15) python_env="$CONDA_DIR/envs/python315"; \
-          if [ "$JUPYTER_VARIANT" = "scipy" ]; then \
-              conda create --yes --no-pin --repodata-fn=repodata.json --prefix "$CONDA_DIR/envs/python315" --channel conda-forge \
-                  python=3.15.3 ipykernel altair beautifulsoup4 bokeh bottleneck cloudpickle cython dask dill h5py \
-                  ipympl ipywidgets 'blas=*=openblas' matplotlib-base numba numexpr openpyxl pandas patsy protobuf \
-                  pytables scikit-image scikit-learn scipy seaborn sqlalchemy statsmodels sympy widgetsnbextension xlrd; \
-          else \
-              conda create --yes --no-pin --repodata-fn=repodata.json --prefix "$CONDA_DIR/envs/python315" --channel conda-forge \
-                  python=3.15.3 ipykernel; \
-          fi && \
-          rm -rf "$CONDA_DIR/share/jupyter/kernels/python3" && \
-          "$python_env/bin/python" -m ipykernel install --prefix "$CONDA_DIR" --name python3 --display-name "Python 3.15" && \
-          ln -sf "$python_env/bin/python" /usr/local/bin/python-jupyter && \
-          fix-permissions "$python_env" && \
-          conda clean --all --yes ;; \
     *) echo "Unsupported PYTHON_VERSION: $PYTHON_VERSION" >&2; exit 1 ;; \
     esac
 USER $NB_UID
@@ -37,7 +22,6 @@ ENV BUILD_JUPYTER_VARIANT=$JUPYTER_VARIANT
 ENV BUILD_PYTHON_VERSION=$PYTHON_VERSION
 ENV BUILD_PYTHON_EXECUTABLE=/usr/local/bin/python-jupyter
 ENV BUILD_IMAGE_NAME vscode-${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}-python-${BUILD_PYTHON_VERSION}
-ENV PATH=${CONDA_DIR}/envs/python315/bin:$PATH
 
 LABEL maintainer "Fachhochschule Südwestfalen"
 LABEL ki.fh-swf.de.jupyterhub.runtime="CPU"
