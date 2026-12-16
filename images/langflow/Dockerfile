@@ -1,6 +1,6 @@
-# The Langflow proxy requires Python >=3.11; this base provides Python 3.12.
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-b613e07
-#ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-b613e07
+# Langflow supports Python 3.14; use the current Python 3.14 base image.
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-4793b07
+#ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-minimal-nocuda:sha-4793b07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
@@ -24,13 +24,13 @@ ENV DO_NOT_TRACK="false"
 
 # Patch BASE-HREF in der built index.html
 # RUN sed -i 's|<base href="/" />|<base href="./" />|' \
-#     /app/.venv/lib/python3.12/site-packages/langflow/frontend/index.html
+#     /app/.venv/lib/python3.14/site-packages/langflow/frontend/index.html
 # RUN sed -i \
 #   -e 's|http://localhost:7860|.|g' \
-#   /app/.venv/lib/python3.12/site-packages/langflow/frontend/assets/*.js
+#   /app/.venv/lib/python3.14/site-packages/langflow/frontend/assets/*.js
 
 # 2) Frontend‐Assets patchen:
-ARG SITE_PACKAGES=/opt/conda/lib/python3.12/site-packages
+ARG SITE_PACKAGES=/opt/conda/lib/python3.14/site-packages
 RUN sed -i 's|<base href="/" />|<base href="./" />|' "$SITE_PACKAGES/langflow/frontend/index.html"
 RUN find "$SITE_PACKAGES/langflow/frontend/assets" -type f -name '*.js' -exec sed -i \
     -e 's|http://localhost:[0-9]\+|.|g' \

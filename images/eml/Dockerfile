@@ -1,4 +1,4 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-9d184e9
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-nocuda:sha-4793b07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
@@ -13,7 +13,7 @@ USER $NB_UID
 # Install PYthon Libs
 RUN uv pip install --python /opt/conda/bin/python \
     matplotlib beautifulsoup4 wikipedia-api nose numpy pandas pydot requests seaborn \
-    scikit-learn tensorflow wget datetime urllib3 \
+    scikit-learn tensorflow==2.22.0 wget datetime urllib3 \
     && rm -rf /tmp/* $HOME/.cache
 
 LABEL ki.fh-swf.de.jupyterhub.runtime="CPU"

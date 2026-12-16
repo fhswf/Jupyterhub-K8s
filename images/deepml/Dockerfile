@@ -1,4 +1,4 @@
-ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-9d184e9
+ARG BASE_CONTAINER=ghcr.io/fhswf/jupyterhub-k8s/vscode-scipy-cuda-devel:sha-4793b07
 FROM $BASE_CONTAINER
 ARG BASE_CONTAINER
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
@@ -68,34 +68,24 @@ ENV TF_FORCE_GPU_ALLOW_GROWTH true
 
 #RUN uv pip install --python /opt/conda/bin/python flair && rm -rf /tmp/* $HOME/.cache
 
-# Install Huggingface tensorflow and other libraries
+# Install Python 3.14-compatible TensorFlow and the CUDA 12 runtime libraries
+# required by TensorFlow 2.22. The NVIDIA driver supports CUDA 12 applications
+# while the image's system CUDA and PyTorch use CUDA 13.
 # tokenizers 0.10.3 uses a legacy reference cast rejected by current Rust.
 RUN RUSTFLAGS="-A invalid_reference_casting" uv pip install --python /opt/conda/bin/python \
-    nvidia-cudnn-cu12==9.2.1.18 tensorflow==2.17.* mysql-connector-python keras-tuner pymysql \
-    librosa gradio wandb Cython==0.29.36 \ 
+    'tensorflow[and-cuda]==2.22.0' mysql-connector-python keras-tuner pymysql \
+    librosa gradio wandb Cython==3.3.2 \
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
     nltk gensim flair jiwer audiofile opencv-python tiktoken \
     && rm -rf /tmp/* $HOME/.cache
 
 # Install PyTorch
 RUN uv pip install --python /opt/conda/bin/python \
-    torch==2.5.0 torchvision==0.20.0 torchaudio==2.5.0 --index-url https://download.pytorch.org/whl/cu124 \
-    #torch==2.4.0+cu124 torchvision==0.19.0+cu124 torchaudio==2.4.0+cu124 --index-url https://download.pytorch.org/whl/cu124 \
-    #torch==2.0.0+cu117 torchvision==0.15.1+cu117 torchaudio==2.0.1 --index-url https://download.pytorch.org/whl/cu117 \
+    torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu130 \
     && rm -rf /tmp/* $HOME/.cache
-    
-# spacy needs Cython==0.29.36 for now to compile
-# see https://github.com/explosion/spaCy/discussions/12941
+
 RUN uv pip install --python /opt/conda/bin/python \
-    "cymem>=2.0.2,<2.1.0" \
-    "preshed>=3.0.2,<3.1.0" \
-    "murmurhash>=0.28.0,<1.1.0" \
-    "thinc>=8.2.2,<8.3.0" \
-    && rm -rf /tmp/* $HOME/.cache
-    
-RUN uv pip install --python /opt/conda/bin/python \
-    spacy==3.7.6 \
-    --no-build-isolation \
+    spacy==3.8.21 \
     && rm -rf /tmp/* $HOME/.cache
 
 # optional stuff not included currently
