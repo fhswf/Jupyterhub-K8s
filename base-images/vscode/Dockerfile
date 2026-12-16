@@ -10,17 +10,34 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
 ARG PYTHON_VERSION
+USER root
 RUN case "$PYTHON_VERSION" in \
-    3.14) ;; \
-    3.15) conda install --yes --no-pin --prefix "$CONDA_DIR" --channel conda-forge "python=$PYTHON_VERSION" \
-          && conda clean --all --yes ;; \
+    3.14) ln -sf "$CONDA_DIR/bin/python" /usr/local/bin/python-jupyter ;; \
+    3.15) python_env="$CONDA_DIR/envs/python315"; \
+          if [ "$JUPYTER_VARIANT" = "scipy" ]; then \
+              conda create --yes --no-pin --repodata-fn=repodata.json --prefix "$CONDA_DIR/envs/python315" --channel conda-forge \
+                  python=3.15.3 ipykernel altair beautifulsoup4 bokeh bottleneck cloudpickle cython dask dill h5py \
+                  ipympl ipywidgets 'blas=*=openblas' matplotlib-base numba numexpr openpyxl pandas patsy protobuf \
+                  pytables scikit-image scikit-learn scipy seaborn sqlalchemy statsmodels sympy widgetsnbextension xlrd; \
+          else \
+              conda create --yes --no-pin --repodata-fn=repodata.json --prefix "$CONDA_DIR/envs/python315" --channel conda-forge \
+                  python=3.15.3 ipykernel; \
+          fi && \
+          rm -rf "$CONDA_DIR/share/jupyter/kernels/python3" && \
+          "$python_env/bin/python" -m ipykernel install --prefix "$CONDA_DIR" --name python3 --display-name "Python 3.15" && \
+          ln -sf "$python_env/bin/python" /usr/local/bin/python-jupyter && \
+          fix-permissions "$python_env" && \
+          conda clean --all --yes ;; \
     *) echo "Unsupported PYTHON_VERSION: $PYTHON_VERSION" >&2; exit 1 ;; \
     esac
+USER $NB_UID
 
 ENV BUILD_CUDA_VARIANT=$CUDA_VARIANT
 ENV BUILD_JUPYTER_VARIANT=$JUPYTER_VARIANT
 ENV BUILD_PYTHON_VERSION=$PYTHON_VERSION
+ENV BUILD_PYTHON_EXECUTABLE=/usr/local/bin/python-jupyter
 ENV BUILD_IMAGE_NAME vscode-${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}-python-${BUILD_PYTHON_VERSION}
+ENV PATH=${CONDA_DIR}/envs/python315/bin:$PATH
 
 LABEL maintainer "Fachhochschule Südwestfalen"
 LABEL ki.fh-swf.de.jupyterhub.runtime="CPU"
@@ -79,7 +96,7 @@ ENV NVIDIA_DRIVER_CAPABILITIES compute,utility
 USER $NB_UID
 
 # extra nvidia tools (nvidia-ml-py is wrapper for nvml c-library)
-RUN uv pip install --python /opt/conda/bin/python nvidia-ml-py \
+RUN uv pip install --python "$BUILD_PYTHON_EXECUTABLE" nvidia-ml-py \
     && rm -rf /tmp/* $HOME/.cache
 
 LABEL ki.fh-swf.de.jupyterhub.runtime="NVIDIA-GPU"
@@ -316,8 +333,7 @@ RUN code-server --extensions-dir ${CODE_BUILTIN_EXTENSIONS_DIR} --install-extens
     # update defualt values 
     && QUERY='.contributes.configuration.properties."python.condaPath".default="/opt/conda/bin/conda"' \
     && jq $QUERY /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json | sponge /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json \
-    && QUERY='.contributes.configuration.properties."python.defaultInterpreterPath".default="/opt/conda/bin/python"' \
-    && jq $QUERY /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json | sponge /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json \
+    && jq --arg interpreter "$BUILD_PYTHON_EXECUTABLE" '.contributes.configuration.properties."python.defaultInterpreterPath".default=$interpreter' /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json | sponge /usr/lib/code-server/lib/vscode/extensions/ms-python.python-*/package.json \
     && rm -rf /tmp/* $HOME/.config $HOME/.local $HOME/.cache \
     && fix-permissions $HOME && fix-permissions $CONDA_DIR && fix-permissions /home/$NB_USER \
     && fix-permissions $CODE_BUILTIN_EXTENSIONS_DIR \
@@ -333,7 +349,7 @@ RUN uv pip install --python /opt/conda/bin/python \
 
 # only install scilab-kernel for scipy notebooks
 RUN if [ "$JUPYTER_VARIANT" = "scipy" ]; \
-    then uv pip install --python /opt/conda/bin/python scilab-kernel && rm -rf /tmp/* $HOME/.cache; \
+    then uv pip install --python "$BUILD_PYTHON_EXECUTABLE" scilab-kernel && rm -rf /tmp/* $HOME/.cache; \
     fi 
 
 # conda tectlive latex lsp
@@ -366,8 +382,8 @@ RUN apt-get update \
 # user 
 USER $NB_UID
 
-RUN uv pip install --python /opt/conda/bin/python bash_kernel \
-    && python -m bash_kernel.install --prefix /opt/conda \
+RUN uv pip install --python "$BUILD_PYTHON_EXECUTABLE" bash_kernel \
+    && "$BUILD_PYTHON_EXECUTABLE" -m bash_kernel.install --prefix /opt/conda \
     && rm -rf /tmp/* $HOME/.cache
 
 ## npm language servers:
