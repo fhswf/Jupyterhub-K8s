@@ -1,7 +1,9 @@
 ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
 
-FROM jupyter/${JUPYTER_VARIANT}-notebook:lab-3.6.3 as nocuda
+# lab-4.7.0 provides Python 3.14 on Ubuntu 26.04; use Quay, where this tag is
+# published for the Jupyter Docker Stacks images.
+FROM quay.io/jupyter/${JUPYTER_VARIANT}-notebook:lab-4.7.0 as nocuda
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 
 ARG JUPYTER_VARIANT
@@ -26,22 +28,24 @@ FROM nocuda as cuda
 USER root
 
 ENV NVARCH x86_64
-ENV CUDA_VERSION 12.5
+# CUDA 13.0 is not published for Ubuntu 26.04; 13.4 is the earliest available.
+ENV CUDA_VERSION 13.4
 
-ENV NVIDIA_REQUIRE_CUDA "cuda>=12.5 brand=unknown,driver>=470,driver<471 brand=grid,driver>=470,driver<471 brand=tesla,driver>=470,driver<471 brand=nvidia,driver>=470,driver<471 brand=quadro,driver>=470,driver<471 brand=quadrortx,driver>=470,driver<471 brand=nvidiartx,driver>=470,driver<471 brand=vapps,driver>=470,driver<471 brand=vpc,driver>=470,driver<471 brand=vcs,driver>=470,driver<471 brand=vws,driver>=470,driver<471 brand=cloudgaming,driver>=470,driver<471 brand=unknown,driver>=535,driver<536 brand=grid,driver>=535,driver<536 brand=tesla,driver>=535,driver<536 brand=nvidia,driver>=535,driver<536 brand=quadro,driver>=535,driver<536 brand=quadrortx,driver>=535,driver<536 brand=nvidiartx,driver>=535,driver<536 brand=vapps,driver>=535,driver<536 brand=vpc,driver>=535,driver<536 brand=vcs,driver>=535,driver<536 brand=vws,driver>=535,driver<536 brand=cloudgaming,driver>=535,driver<536 brand=unknown,driver>=550,driver<551 brand=grid,driver>=550,driver<551 brand=tesla,driver>=550,driver<551 brand=nvidia,driver>=550,driver<551 brand=quadro,driver>=550,driver<551 brand=quadrortx,driver>=550,driver<551 brand=nvidiartx,driver>=550,driver<551 brand=vapps,driver>=550,driver<551 brand=vpc,driver>=550,driver<551 brand=vcs,driver>=550,driver<551 brand=vws,driver>=550,driver<551 brand=cloudgaming,driver>=550,driver<551"
-ENV NV_CUDA_CUDART_VERSION 12.5.82-1
+# CUDA 13.x requires an NVIDIA host driver >= 580.65.06.
+ENV NVIDIA_REQUIRE_CUDA "cuda>=13.4"
+ENV NV_CUDA_CUDART_VERSION 13.4.92-1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gnupg2 curl ca-certificates && \
-    curl -fsSLO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/${NVARCH}/cuda-keyring_1.1-1_all.deb && \
+    curl -fsSLO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/${NVARCH}/cuda-keyring_1.1-1_all.deb && \
     dpkg -i cuda-keyring_1.1-1_all.deb && \
     apt-get purge --autoremove -y curl \
     && rm -rf /var/lib/apt/lists/*
 
 ## For libraries in the cuda-compat-* package: https://docs.nvidia.com/cuda/eula/index.html#attachment-a
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    cuda-cudart-12-5=${NV_CUDA_CUDART_VERSION} \
-    cuda-compat-12-5 \
+    cuda-cudart-13-4=${NV_CUDA_CUDART_VERSION} \
+    cuda-compat-13-4 \
     && rm -rf /var/lib/apt/lists/*
 
 # Required for nvidia-docker v1
@@ -80,27 +84,27 @@ FROM cuda as cuda-runtime
 
 USER root
 
-ENV NV_CUDA_LIB_VERSION 12.5.1-1
+ENV NV_CUDA_LIB_VERSION 13.4.3-1
 
-ENV NV_NVTX_VERSION 12.5.82-1
-ENV NV_LIBNPP_VERSION 12.3.0.159-1
-ENV NV_LIBNPP_PACKAGE libnpp-12-5=${NV_LIBNPP_VERSION}
-ENV NV_LIBCUSPARSE_VERSION 12.5.1.3-1
+ENV NV_NVTX_VERSION 13.4.92-1
+ENV NV_LIBNPP_VERSION 13.2.0.58-1
+ENV NV_LIBNPP_PACKAGE libnpp-13-4=${NV_LIBNPP_VERSION}
+ENV NV_LIBCUSPARSE_VERSION 12.8.6.72-1
 
-ENV NV_LIBCUBLAS_PACKAGE_NAME libcublas-12-5
-ENV NV_LIBCUBLAS_VERSION 12.5.3.2-1
+ENV NV_LIBCUBLAS_PACKAGE_NAME libcublas-13-4
+ENV NV_LIBCUBLAS_VERSION 13.8.0.4-1
 ENV NV_LIBCUBLAS_PACKAGE ${NV_LIBCUBLAS_PACKAGE_NAME}=${NV_LIBCUBLAS_VERSION}
 
 ENV NV_LIBNCCL_PACKAGE_NAME libnccl2
-ENV NV_LIBNCCL_PACKAGE_VERSION 2.22.3-1
-ENV NCCL_VERSION 2.22.3-1
-ENV NV_LIBNCCL_PACKAGE ${NV_LIBNCCL_PACKAGE_NAME}=${NV_LIBNCCL_PACKAGE_VERSION}+cuda12.5
+ENV NV_LIBNCCL_PACKAGE_VERSION 2.32.3-1
+ENV NCCL_VERSION 2.32.3-1
+ENV NV_LIBNCCL_PACKAGE ${NV_LIBNCCL_PACKAGE_NAME}=${NV_LIBNCCL_PACKAGE_VERSION}+cuda13.4
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    cuda-libraries-12-5=${NV_CUDA_LIB_VERSION} \
+    cuda-libraries-13-4=${NV_CUDA_LIB_VERSION} \
     ${NV_LIBNPP_PACKAGE} \
-    cuda-nvtx-12-5=${NV_NVTX_VERSION} \
-    libcusparse-12-5=${NV_LIBCUSPARSE_VERSION} \
+    cuda-nvtx-13-4=${NV_NVTX_VERSION} \
+    libcusparse-13-4=${NV_LIBCUSPARSE_VERSION} \
     ${NV_LIBCUBLAS_PACKAGE} \
     ${NV_LIBNCCL_PACKAGE} \
     && rm -rf /var/lib/apt/lists/*
@@ -122,9 +126,9 @@ FROM cuda-runtime as cuda-cudnn
 
 USER root
 
-ENV NV_CUDNN_VERSION 9.2.1.18-1
-ENV NV_CUDNN_PACKAGE_NAME libcudnn9-cuda-12
-ENV NV_CUDNN_PACKAGE libcudnn9-cuda-12=${NV_CUDNN_VERSION}
+ENV NV_CUDNN_VERSION 9.29.0.40-1
+ENV NV_CUDNN_PACKAGE_NAME libcudnn9-cuda-13
+ENV NV_CUDNN_PACKAGE libcudnn9-cuda-13=${NV_CUDNN_VERSION}
 
 LABEL com.nvidia.cudnn.version="${NV_CUDNN_VERSION}"
 
@@ -139,13 +143,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN echo LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" >> /etc/environment 
 ENV CPATH=$CONDA_DIR/include
 RUN echo CPATH="${CPATH}" >> /etc/environment
-
-#RUN dpkg -i nv-tensorrt-local-repo-${OS_RELEASE}-${NV_TENSOR_RT_TAG}_1.0-1_amd64.deb
-#    && cp /var/nv-tensorrt-local-repo-${OS_RELEASE}-${NV_TENSOR_RT_TAG}/*-keyring.gpg /usr/share/keyrings/
-#    && apt-get update
-#
-#RUN apt-get install tensorrt
-#    && apt-get install python3-libnvinfer-dev
 
 LABEL ki.fh-swf.de.jupyterhub.namelabel="${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}"
 LABEL ki.fh-swf.de.jupyterhub.description="Based on the original jupyterlab ${BUILD_JUPYTER_VARIANT}-notebook with ${BUILD_CUDA_VARIANT}."
@@ -162,48 +159,44 @@ FROM cuda-cudnn as cuda-devel
 
 USER root
 
-ENV NV_CUDA_LIB_VERSION "12.5.1-1"
+ENV NV_CUDA_LIB_VERSION "13.4.3-1"
 
-ENV NV_CUDA_CUDART_DEV_VERSION 12.5.82-1
-ENV NV_NVML_DEV_VERSION 12.5.82-1
-ENV NV_LIBCUSPARSE_DEV_VERSION 12.5.1.3-1
-ENV NV_LIBNPP_DEV_VERSION 12.3.0.159-1
-ENV NV_LIBNPP_DEV_PACKAGE libnpp-dev-12-5=${NV_LIBNPP_DEV_VERSION}
+ENV NV_CUDA_CUDART_DEV_VERSION 13.4.92-1
+ENV NV_NVML_DEV_VERSION 13.4.92-1
+ENV NV_LIBCUSPARSE_DEV_VERSION 12.8.6.72-1
+ENV NV_LIBNPP_DEV_VERSION 13.2.0.58-1
+ENV NV_LIBNPP_DEV_PACKAGE libnpp-dev-13-4=${NV_LIBNPP_DEV_VERSION}
 
-ENV NV_LIBCUBLAS_DEV_VERSION 12.5.3.2-1
-ENV NV_LIBCUBLAS_DEV_PACKAGE_NAME libcublas-dev-12-5
+ENV NV_LIBCUBLAS_DEV_VERSION 13.8.0.4-1
+ENV NV_LIBCUBLAS_DEV_PACKAGE_NAME libcublas-dev-13-4
 ENV NV_LIBCUBLAS_DEV_PACKAGE ${NV_LIBCUBLAS_DEV_PACKAGE_NAME}=${NV_LIBCUBLAS_DEV_VERSION}
 
-ENV NV_CUDA_NSIGHT_COMPUTE_VERSION 12.5.1-1
-ENV NV_CUDA_NSIGHT_COMPUTE_DEV_PACKAGE cuda-nsight-compute-12-5=${NV_CUDA_NSIGHT_COMPUTE_VERSION}
-
-ENV NV_NVPROF_VERSION 12.5.82-1
-ENV NV_NVPROF_DEV_PACKAGE cuda-nvprof-12-5=${NV_NVPROF_VERSION}
+ENV NV_CUDA_NSIGHT_COMPUTE_VERSION 13.4.3-1
+ENV NV_CUDA_NSIGHT_COMPUTE_DEV_PACKAGE cuda-nsight-compute-13-4=${NV_CUDA_NSIGHT_COMPUTE_VERSION}
 
 ENV NV_LIBNCCL_DEV_PACKAGE_NAME libnccl-dev
-ENV NV_LIBNCCL_DEV_PACKAGE_VERSION 2.22.3-1
-ENV NCCL_VERSION 2.22.3-1
-ENV NV_LIBNCCL_DEV_PACKAGE ${NV_LIBNCCL_DEV_PACKAGE_NAME}=${NV_LIBNCCL_DEV_PACKAGE_VERSION}+cuda12.5
+ENV NV_LIBNCCL_DEV_PACKAGE_VERSION 2.32.3-1
+ENV NCCL_VERSION 2.32.3-1
+ENV NV_LIBNCCL_DEV_PACKAGE ${NV_LIBNCCL_DEV_PACKAGE_NAME}=${NV_LIBNCCL_DEV_PACKAGE_VERSION}+cuda13.4
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    cuda-cudart-dev-12-5=${NV_CUDA_CUDART_DEV_VERSION} \
-    cuda-command-line-tools-12-5=${NV_CUDA_LIB_VERSION} \
-    cuda-minimal-build-12-5=${NV_CUDA_LIB_VERSION} \
-    cuda-libraries-dev-12-5=${NV_CUDA_LIB_VERSION} \
-    cuda-nvml-dev-12-5=${NV_NVML_DEV_VERSION} \
-    ${NV_NVPROF_DEV_PACKAGE} \
+    cuda-cudart-dev-13-4=${NV_CUDA_CUDART_DEV_VERSION} \
+    cuda-command-line-tools-13-4=${NV_CUDA_LIB_VERSION} \
+    cuda-minimal-build-13-4=${NV_CUDA_LIB_VERSION} \
+    cuda-libraries-dev-13-4=${NV_CUDA_LIB_VERSION} \
+    cuda-nvml-dev-13-4=${NV_NVML_DEV_VERSION} \
     ${NV_LIBNPP_DEV_PACKAGE} \
-    libcusparse-dev-12-5=${NV_LIBCUSPARSE_DEV_VERSION} \
+    libcusparse-dev-13-4=${NV_LIBCUSPARSE_DEV_VERSION} \
     ${NV_LIBCUBLAS_DEV_PACKAGE} \
     ${NV_LIBNCCL_DEV_PACKAGE} \
     ${NV_CUDA_NSIGHT_COMPUTE_DEV_PACKAGE} \
     && rm -rf /var/lib/apt/lists/*
 
 # cudnn devel
-ENV NV_CUDNN_VERSION 9.2.1.18-1
-ENV NV_CUDNN_PACKAGE_NAME libcudnn9-cuda-12
-ENV NV_CUDNN_PACKAGE libcudnn9-cuda-12=${NV_CUDNN_VERSION}
-ENV NV_CUDNN_PACKAGE_DEV libcudnn9-dev-cuda-12=${NV_CUDNN_VERSION}
+ENV NV_CUDNN_VERSION 9.29.0.40-1
+ENV NV_CUDNN_PACKAGE_NAME libcudnn9-cuda-13
+ENV NV_CUDNN_PACKAGE libcudnn9-cuda-13=${NV_CUDNN_VERSION}
+ENV NV_CUDNN_PACKAGE_DEV libcudnn9-dev-cuda-13=${NV_CUDNN_VERSION}
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ${NV_CUDNN_PACKAGE} \
@@ -212,49 +205,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # extra Install TensorRT
-ENV NV_TRT_VERSION 10.3.0
-# version="10.x.x.x-1+cudax.x"
-ENV NV_TENSOR_RT_TAG 10.3.0.26-1+cuda12.5 
-ENV OS_RELEASE ubuntu2204
+ENV NV_TRT_VERSION 11.4.0.106
+ENV NV_TENSOR_RT_TAG ${NV_TRT_VERSION}-1+cuda13.4
 
-# easy repo add
-RUN apt-get update && apt-get install -y software-properties-common 
-
-## Theese might change unexpectedly
-# developer nvidia repo: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/
-RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-ubuntu2204.pin
-RUN mv cuda-ubuntu2204.pin /etc/apt/preferences.d/cuda-repository-pin-600
-RUN apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/3bf863cc.pub
-RUN apt-get update && apt-get install -y --no-install-recommends gnupg2 curl ca-certificates
-RUN curl -sSL 'http://keyserver.ubuntu.com/pks/lookup?op=get&search=0x536F8F1DE80F6A35' | gpg --import
-RUN curl -sSL 'http://keyserver.ubuntu.com/pks/lookup?op=get&search=0xA4B469963BF863CC' | gpg --import
-RUN apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/3bf863cc.pub
-RUN add-apt-repository "deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/ /"
-RUN apt-get update
-
-RUN apt-get install -y \
-    libnvinfer-bin=${NV_TENSOR_RT_TAG} \
-    libnvinfer-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-dispatch-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-dispatch10=${NV_TENSOR_RT_TAG} \
-    libnvinfer-headers-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-headers-plugin-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-lean-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-lean10=${NV_TENSOR_RT_TAG} \
-    libnvinfer-plugin-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-plugin10=${NV_TENSOR_RT_TAG} \
-    libnvinfer-samples=${NV_TENSOR_RT_TAG} \
-    libnvinfer-vc-plugin-dev=${NV_TENSOR_RT_TAG} \
-    libnvinfer-vc-plugin10=${NV_TENSOR_RT_TAG} \
-    libnvinfer10=${NV_TENSOR_RT_TAG} \
-    libnvonnxparsers-dev=${NV_TENSOR_RT_TAG} \
-    libnvonnxparsers10=${NV_TENSOR_RT_TAG} \
-    python3-libnvinfer-dev=${NV_TENSOR_RT_TAG} \
-    python3-libnvinfer-dispatch=${NV_TENSOR_RT_TAG} \
-    python3-libnvinfer-lean=${NV_TENSOR_RT_TAG} \
-    python3-libnvinfer=${NV_TENSOR_RT_TAG} \
-    tensorrt-dev=${NV_TENSOR_RT_TAG} \
-    tensorrt-libs=${NV_TENSOR_RT_TAG} \
+# TensorRT is published in the CUDA repository configured above. Its
+# metapackage installs the runtime, development libraries, and Python bindings.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     tensorrt=${NV_TENSOR_RT_TAG} \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

@@ -1,6 +1,7 @@
 ARG JUPYTER_VARIANT
 
-FROM jupyter/${JUPYTER_VARIANT}-notebook:lab-3.6.3 as nocuda
+# lab-4.7.0 provides Python 3.14 on Ubuntu 26.04.
+FROM quay.io/jupyter/${JUPYTER_VARIANT}-notebook:lab-4.7.0 as nocuda
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 
 ARG JUPYTER_VARIANT
