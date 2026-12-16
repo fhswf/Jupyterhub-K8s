@@ -16,9 +16,9 @@ USER $NB_UID
 RUN python --version
 
 # Add Langflow proxy
-# The proxy requirements pin an incompatible cffi release and faiss-cpu 1.9.0
-# has no Python 3.14 wheel. Override both pins with compatible releases.
-RUN printf 'cffi==2.0.0\nfaiss-cpu==1.16.1\n' > /tmp/uv-overrides.txt && \
+# The proxy requirements contain stale pins for cffi, faiss-cpu, and numpy.
+# Override them with versions compatible with Python 3.14 and the locked dependents.
+RUN printf 'cffi==2.0.0\nfaiss-cpu==1.16.1\nnumpy==2.5.5\n' > /tmp/uv-overrides.txt && \
     uv pip install --python /opt/conda/bin/python \
       --override /tmp/uv-overrides.txt \
       git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_langflow_proxy && \
