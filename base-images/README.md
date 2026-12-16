@@ -1,13 +1,15 @@
 # Base Images
-Images in this folder are essentially just verions of the original jupyter-docker-stacks repository with special packages installed.
-Such extra packages could for example include nvida-cuda libraries.
-## Preinstalled packages
-The Base images contain the follwing additions unless stated otherwise in the individual readme.
-```
-VS Code
-nbgitpuller
-```
-## Naming and versions
-base images (unless defined differently) come with versions base-{jupyter_variant}-{cuda_variant}.
-Here the following Versions are created via github actions:
-vscode-minimal-nocuda, vscode-scipy-cuda-cudnn, vscode-minimal-nocuda, vscode-scipy-cuda-cudnn
+
+These images extend Jupyter Docker Stacks with VS Code, nbgitpuller, and optional NVIDIA CUDA support.
+
+## Available variants
+
+The `vscode` image is built for Python 3.14 and 3.15 with these Jupyter and GPU combinations:
+
+| Jupyter variant | GPU variant | Python versions | Image names |
+| --- | --- | --- | --- |
+| `minimal` | `nocuda` | 3.14, 3.15 | `vscode-minimal-nocuda-3.14`, `vscode-minimal-nocuda-3.15` |
+| `scipy` | `nocuda` | 3.14, 3.15 | `vscode-scipy-nocuda-3.14`, `vscode-scipy-nocuda-3.15` |
+| `scipy` | `cuda-devel` | 3.14, 3.15 | `vscode-scipy-cuda-devel-3.14`, `vscode-scipy-cuda-devel-3.15` |
+
+Python 3.14 comes from the upstream `lab-4.7.0` Jupyter image. Python 3.15 is installed into that image's Conda environment from conda-forge, since the upstream Jupyter image does not yet publish a Python 3.15 tag.

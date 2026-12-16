@@ -1,5 +1,6 @@
 ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
+ARG PYTHON_VERSION=3.14
 
 # lab-4.7.0 provides Python 3.14 on Ubuntu 26.04; use Quay, where this tag is
 # published for the Jupyter Docker Stacks images.
@@ -8,17 +9,28 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
 
 ARG JUPYTER_VARIANT
 ARG CUDA_VARIANT
+ARG PYTHON_VERSION
+RUN case "$PYTHON_VERSION" in \
+    3.14) ;; \
+    3.15) conda install --yes --prefix "$CONDA_DIR" --channel conda-forge "python=$PYTHON_VERSION" \
+          && conda clean --all --yes ;; \
+    *) echo "Unsupported PYTHON_VERSION: $PYTHON_VERSION" >&2; exit 1 ;; \
+    esac
+
 ENV BUILD_CUDA_VARIANT=$CUDA_VARIANT
 ENV BUILD_JUPYTER_VARIANT=$JUPYTER_VARIANT
-ENV BUILD_IMAGE_NAME vscode-${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}
+ENV BUILD_PYTHON_VERSION=$PYTHON_VERSION
+ENV BUILD_IMAGE_NAME vscode-${BUILD_JUPYTER_VARIANT}-${BUILD_CUDA_VARIANT}-python-${BUILD_PYTHON_VERSION}
 
 LABEL maintainer "Fachhochschule Südwestfalen"
 LABEL ki.fh-swf.de.jupyterhub.runtime="CPU"
+LABEL ki.fh-swf.de.jupyterhub.python="${BUILD_PYTHON_VERSION}"
 LABEL ki.fh-swf.de.jupyterhub.namelabel="jupyter/${BUILD_JUPYTER_VARIANT}-notebook"
 LABEL ki.fh-swf.de.jupyterhub.description="Based on the original jupyterlab ${BUILD_JUPYTER_VARIANT}-notebook"
 LABEL org.opencontainers.image.description="Based on the original jupyterlab ${BUILD_JUPYTER_VARIANT}-notebook"
 LABEL org.opencontainers.image.authors="Fachhoschschule Südwestfalen"
 LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.python.version="${BUILD_PYTHON_VERSION}"
 
 ###############
 #  cuda 

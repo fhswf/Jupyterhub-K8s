@@ -20,7 +20,7 @@ jobs:
       - name: Get changed directories
         id: changed_dirs
         run: |
-          changed_dirs=$(git diff --name-only --diff-filter=d ${{ github.event.before }} ${{ github.sha }} | grep '^base-images/' | awk -F/ '{print $2}' | uniq | sed 's/^/"/;s/$/",/')
+          changed_dirs=$(git diff --name-only --diff-filter=d ${{ github.event.before }} ${{ github.sha }} | awk -F/ '$1 == "base-images" && $2 == "vscode" && $3 != "" {print $2}' | sort -u | sed 's/^/"/;s/$/",/')
           changed_dirs=$(echo $changed_dirs | tr -d '\n')
           echo "dirs=[ $changed_dirs ]" 
           echo "dirs=[$changed_dirs]" >> $GITHUB_OUTPUT
@@ -35,9 +35,11 @@ jobs:
         - |
           JUPYTER_VARIANT=minimal
           CUDA_VARIANT=nocuda
+          PYTHON_VERSION=3.14
         - |
           JUPYTER_VARIANT=scipy
           CUDA_VARIANT=cuda-devel
+          PYTHON_VERSION=3.14
         #- |
         #  JUPYTER_VARIANT=minimal
         #  CUDA_VARIANT=cuda-runtime
@@ -50,6 +52,19 @@ jobs:
         - |
           JUPYTER_VARIANT=scipy
           CUDA_VARIANT=nocuda
+          PYTHON_VERSION=3.14
+        - |
+          JUPYTER_VARIANT=minimal
+          CUDA_VARIANT=nocuda
+          PYTHON_VERSION=3.15
+        - |
+          JUPYTER_VARIANT=scipy
+          CUDA_VARIANT=cuda-devel
+          PYTHON_VERSION=3.15
+        - |
+          JUPYTER_VARIANT=scipy
+          CUDA_VARIANT=nocuda
+          PYTHON_VERSION=3.15
         #- |
         #  JUPYTER_VARIANT=scipy
         #  CUDA_VARIANT=cuda-runtime
