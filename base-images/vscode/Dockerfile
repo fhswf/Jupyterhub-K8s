@@ -208,10 +208,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV NV_TRT_VERSION 11.4.0.106
 ENV NV_TENSOR_RT_TAG ${NV_TRT_VERSION}-1+cuda13.4
 
-# TensorRT is published in the CUDA repository configured above. Its
-# metapackage installs the runtime, development libraries, and Python bindings.
+# Install TensorRT runtime/development libraries and Python bindings directly.
+# The CUDA 13.4 `tensorrt` metapackage cannot be resolved on Ubuntu 26.04.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    tensorrt=${NV_TENSOR_RT_TAG} \
+    libnvinfer-bin=${NV_TENSOR_RT_TAG} \
+    libnvinfer11=${NV_TENSOR_RT_TAG} \
+    libnvinfer-plugin11=${NV_TENSOR_RT_TAG} \
+    libnvinfer-vc-plugin11=${NV_TENSOR_RT_TAG} \
+    libnvinfer-lean11=${NV_TENSOR_RT_TAG} \
+    libnvinfer-dispatch11=${NV_TENSOR_RT_TAG} \
+    libnvonnxparsers11=${NV_TENSOR_RT_TAG} \
+    libnvinfer-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-lean-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-dispatch-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-plugin-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-vc-plugin-dev=${NV_TENSOR_RT_TAG} \
+    libnvonnxparsers-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-cmake-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-headers-python-plugin-dev=${NV_TENSOR_RT_TAG} \
+    python3-libnvinfer=${NV_TENSOR_RT_TAG} \
+    python3-libnvinfer-lean=${NV_TENSOR_RT_TAG} \
+    python3-libnvinfer-dispatch=${NV_TENSOR_RT_TAG} \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
