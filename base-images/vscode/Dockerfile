@@ -225,6 +225,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libnvinfer-vc-plugin-dev=${NV_TENSOR_RT_TAG} \
     libnvonnxparsers-dev=${NV_TENSOR_RT_TAG} \
     libnvinfer-cmake-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-headers-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-safe-headers-dev=${NV_TENSOR_RT_TAG} \
+    libnvinfer-headers-plugin-dev=${NV_TENSOR_RT_TAG} \
     libnvinfer-headers-python-plugin-dev=${NV_TENSOR_RT_TAG} \
     python3-libnvinfer=${NV_TENSOR_RT_TAG} \
     python3-libnvinfer-lean=${NV_TENSOR_RT_TAG} \
