@@ -230,6 +230,7 @@ RUN mkdir -p /tmp/hls && cd /tmp/hls \
 #    && rm -rf /var/lib/apt/lists/* 
 
 ENV LANG C.UTF-8
+# GCC 14+ promotes SWI-Prolog 9.1.22's legacy signal-handler type warning to an error.
 RUN set -eux \
     && SWIPL_VER=9.1.22 \
     #&& SWIPL_CHECKSUM=16c0d014510f5e0c3b427d2842cac89fea0d4c136caabbeb698d578ee8126870 \
@@ -247,6 +248,7 @@ RUN set -eux \
     && mkdir swipl-$SWIPL_VER/build \
     && cd swipl-$SWIPL_VER/build \
     && cmake -DCMAKE_BUILD_TYPE=PGO \
+          -DCMAKE_C_FLAGS=-Wno-error=incompatible-pointer-types \
           -DSWIPL_PACKAGES_X=OFF \
 	  -DSWIPL_PACKAGES_JAVA=OFF \
 	  -DCMAKE_INSTALL_PREFIX=/usr \
