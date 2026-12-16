@@ -61,6 +61,12 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /tmp/* /var/lib/apt/lists/*
 
+# PyPI's Gensim source distribution is not compatible with Python 3.14 yet;
+# conda-forge provides a compiled Python 3.14 package.
+RUN conda install --quiet --yes --prefix "${CONDA_DIR}" --channel conda-forge gensim=4.4.0 \
+    && conda clean --all -f -y \
+    && fix-permissions "${CONDA_DIR}"
+
 USER $NB_UID
 
 # prevent TF from allocating all VRAM
@@ -80,7 +86,7 @@ RUN printf 'sentencepiece==0.2.3\n' > /tmp/uv-overrides.txt && \
     'tensorflow[and-cuda]==2.22.0' mysql-connector-python keras-tuner pymysql \
     librosa gradio wandb Cython==3.3.2 \
     transformers datasets tokenizers evaluate adapter-transformers diffusers[torch] accelerate \
-    nltk gensim flair jiwer audiofile opencv-python tiktoken \
+    nltk flair jiwer audiofile opencv-python tiktoken \
     && rm /tmp/uv-overrides.txt \
     && rm -rf /tmp/* $HOME/.cache
 
