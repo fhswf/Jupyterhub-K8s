@@ -328,7 +328,7 @@ RUN code-server --extensions-dir ${CODE_BUILTIN_EXTENSIONS_DIR} --install-extens
 RUN uv pip install --python /opt/conda/bin/python \
     jupyterhub==5.2.1 \
     jupyterlab-lsp==5.3.0 \
-    jupyter-server-proxy==4.0.0  \
+    jupyter-server-proxy==4.6.1  \
     git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_vscodeserver_proxy  \
     jedi-language-server \
     nbgitpuller \
