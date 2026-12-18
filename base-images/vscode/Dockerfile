@@ -323,7 +323,10 @@ RUN code-server --extensions-dir ${CODE_BUILTIN_EXTENSIONS_DIR} --install-extens
     && fix-permissions $CODE_BUILTIN_EXTENSIONS_DIR \
     && cd /tmp 
 
+# Keep the single-user package aligned with the JupyterHub 5.2.1 Dev Hub.
+# A mismatch can break Hub OAuth and hide server-proxy launchers in JupyterLab.
 RUN uv pip install --python /opt/conda/bin/python \
+    jupyterhub==5.2.1 \
     jupyterlab-lsp==5.3.0 \
     jupyter-server-proxy==4.0.0  \
     git+https://github.com/fhswf/Jupyterhub-K8s.git@main#subdirectory=packages/jupyter_vscodeserver_proxy  \
